@@ -222,6 +222,10 @@ func TestExplicitTypes(t *testing.T) {
 	arr := []*privateTestStruct{{"hello"}, nil}
 	s := String(arr, ExplicitTypes(true))
 	equal(t, "[]*repr.privateTestStruct{&repr.privateTestStruct{a: \"hello\"}, nil}", s)
+
+	inferred := String(arr)
+	equal(t, inferred, String(arr, ExplicitTypes(false)))
+	equal(t, inferred, String(arr, ExplicitTypes(true), ExplicitTypes(false)))
 }
 
 func TestReprNilInsideArray(t *testing.T) {

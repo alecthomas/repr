@@ -281,19 +281,26 @@ func (p *Printer) reprValue(seen map[reference]bool, v reflect.Value, indent str
 		if p.indent != "" && v.Len() != 0 {
 			fmt.Fprintf(p.w, "\n")
 		}
-		keys := v.MapKeys()
-		sort.Slice(keys, func(i, j int) bool {
-			return fmt.Sprint(keys[i]) < fmt.Sprint(keys[j])
+		type mapEntry struct {
+			key   reflect.Value
+			value reflect.Value
+		}
+		entries := make([]mapEntry, 0, v.Len())
+		iter := v.MapRange()
+		for iter.Next() {
+			entries = append(entries, mapEntry{key: iter.Key(), value: iter.Value()})
+		}
+		sort.Slice(entries, func(i, j int) bool {
+			return fmt.Sprint(entries[i].key) < fmt.Sprint(entries[j].key)
 		})
-		for i, k := range keys {
-			kv := v.MapIndex(k)
+		for i, entry := range entries {
 			fmt.Fprintf(p.w, "%s", ni)
-			p.reprValue(seen, k, ni, p.alwaysIncludeType || p.explicitTypes, v.Type().Key() == anyType)
+			p.reprValue(seen, entry.key, ni, p.alwaysIncludeType || p.explicitTypes, v.Type().Key() == anyType)
 			fmt.Fprintf(p.w, ": ")
-			p.reprValue(seen, kv, ni, true, v.Type().Elem() == anyType)
+			p.reprValue(seen, entry.value, ni, true, v.Type().Elem() == anyType)
 			if p.indent != "" {
 				fmt.Fprintf(p.w, ",\n")
-			} else if i < v.Len()-1 {
+			} else if i < len(entries)-1 {
 				fmt.Fprintf(p.w, ", ")
 			}
 		}

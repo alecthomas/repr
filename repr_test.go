@@ -3,6 +3,7 @@ package repr
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"runtime"
 	"strings"
 	"testing"
@@ -116,6 +117,21 @@ func TestReprMap(t *testing.T) {
 	m := map[string]int{"b": 3, "a": 1, "c": 5}
 	for i := 0; i < 1000; i++ {
 		equal(t, "map[string]int{\"a\": 1, \"b\": 3, \"c\": 5}", String(m))
+	}
+}
+
+func TestReprMapWithNaNKey(t *testing.T) {
+	m := map[float64]string{2: "second", math.NaN(): "missing", 1: "first"}
+	equal(t, `map[float64]string{1: "first", 2: "second", NaN: "missing"}`, String(m))
+}
+
+func TestReprMapWithMultipleNaNKeys(t *testing.T) {
+	m := map[any]string{math.NaN(): "first", math.NaN(): "second"}
+	got := String(m)
+	for _, want := range []string{`float64(NaN): "first"`, `float64(NaN): "second"`} {
+		if !strings.Contains(got, want) {
+			t.Errorf("expected %q in %q", want, got)
+		}
 	}
 }
 

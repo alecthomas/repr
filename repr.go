@@ -504,6 +504,9 @@ func timeToGo(w io.Writer, t time.Time) {
 
 // Replace "interface {}" with "any"
 func substAny(t reflect.Type) string {
+	if t.Name() != "" {
+		return t.String()
+	}
 	switch t.Kind() {
 	case reflect.Array:
 		return fmt.Sprintf("[%d]%s", t.Len(), substAny(t.Elem()))
@@ -527,9 +530,9 @@ func substAny(t reflect.Type) string {
 			out = append(out, substAny(t.Out(i)))
 		}
 		if len(out) == 0 {
-			return "func" + t.Name() + "(" + strings.Join(in, ", ") + ")"
+			return "func(" + strings.Join(in, ", ") + ")"
 		}
-		return "func" + t.Name() + "(" + strings.Join(in, ", ") + ") (" + strings.Join(out, ", ") + ")"
+		return "func(" + strings.Join(in, ", ") + ") (" + strings.Join(out, ", ") + ")"
 
 	default:
 	}

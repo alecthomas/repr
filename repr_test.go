@@ -119,6 +119,36 @@ func TestReprMap(t *testing.T) {
 	}
 }
 
+func TestReprNamedTypes(t *testing.T) {
+	type idList []int
+	type index map[string]int
+	type pair [2]int
+	type queue chan<- string
+	type handler func(int) string
+
+	tests := []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"slice", idList{1, 2}, "repr.idList{int(1), int(2)}"},
+		{"map", index{"x": 3}, `repr.index{string("x"): int(3)}`},
+		{"array", pair{4, 5}, "repr.pair{int(4), int(5)}"},
+		{"channel", make(queue, 2), "make(repr.queue, 2)"},
+		{"function", handler(func(int) string { return "" }), "repr.handler"},
+		{"typed nil", idList(nil), "(repr.idList)(nil)"},
+		{"nested", []idList{{6}}, "[]repr.idList{repr.idList{int(6)}}"},
+		{"unnamed any", []any{7}, "[]any{int(7)}"},
+		{"unnamed function", func(int) {}, "func(int)"},
+		{"unnamed function with return", func(int) string { return "" }, "func(int) (string)"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			equal(t, test.want, String(test.value, AlwaysIncludeType()))
+		})
+	}
+}
+
 func TestReprRepeatedValues(t *testing.T) {
 	tests := []struct {
 		name  string
